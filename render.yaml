@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: sada-e-pul
+    runtime: node
+    plan: free
+    buildCommand: npm install --ignore-scripts
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: LIBRETRANSLATE_URL
+        value: https://libretranslate.com/translate
+      - key: LIBRETRANSLATE_API_KEY
+        sync: false
