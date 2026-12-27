@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pashto  Urdu Live Translator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">?</span><span>LinguaLive</span></div>
+        <div class="status"><span id="statusDot" class="status-dot"></span><span id="statusText">Ready to listen</span></div>
+      </header>
+
+      <section class="hero">
+        <p class="eyebrow">REAL-TIME CONVERSATION ASSISTANT</p>
+        <h1>Pashto spoken aloud.<br /><span>Urdu understood.</span></h1>
+        <p class="intro">Turn on the microphone and let your conversation appear as clear Urdu captions.</p>
+      </section>
+
+      <section class="translator-card">
+        <div class="language-row">
+          <div class="language"><span class="language-code">PS</span><div><small>LISTENING IN</small><strong>Pashto</strong></div></div>
+          <div class="swap"></div>
+          <div class="language"><span class="language-code urdu">??</span><div><small>CAPTIONS IN</small><strong>Urdu</strong></div></div>
+        </div>
+
+        <div class="caption-grid">
+          <article class="panel source-panel">
+            <div class="panel-heading"><span>Live speech</span><span id="listeningLabel" class="live-label">? OFF</span></div>
+            <p id="interimText" class="interim">Your Pashto speech will appear here.</p>
+            <div id="sourceHistory" class="history"></div>
+          </article>
+          <article class="panel target-panel" dir="rtl">
+            <div class="panel-heading" dir="ltr"><span>Urdu translation</span><span class="urdu-badge">????</span></div>
+            <p id="translationText" class="translation">?? ?? ???? ??????? ???? ???? ?????</p>
+            <div id="translationHistory" class="history"></div>
+          </article>
+        </div>
+
+        <div class="controls">
+          <button id="micButton" class="mic-button" type="button"><span class="mic-icon">?</span><span id="micLabel">Start listening</span></button>
+          <button id="clearButton" class="clear-button" type="button">Clear captions</button>
+        </div>
+        <p id="errorText" class="error" role="alert"></p>
+      </section>
+
+      <footer><span>Tip: use Chrome or Edge and allow microphone access.</span><span>Speech recognition: Pashto � Translation: Urdu</span></footer>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
+
