@@ -10,10 +10,14 @@ const statusText = document.querySelector('#statusText');
 const statusDot = document.querySelector('#statusDot');
 const listeningLabel = document.querySelector('#listeningLabel');
 const clearButton = document.querySelector('#clearButton');
+const typedPashto = document.querySelector('#typedPashto');
+const translateButton = document.querySelector('#translateButton');
 
 let recognition;
 let listening = false;
 let lastFinalText = '';
+let lastSubmittedText = '';
+let translationInFlight = false;
 
 function setListeningState(value) {
   listening = value;
@@ -35,24 +39,33 @@ function addCaption(source, target) {
 }
 
 async function translate(text) {
+  const clean = text.trim().replace(/\\s+/g, ' ');
+  if (!clean || translationInFlight || clean === lastSubmittedText) return;
+  translationInFlight = true;
+  lastSubmittedText = clean;
   translationText.textContent = 'ترجمہ ہو رہا ہے…';
+  errorText.textContent = '';
+  translateButton.disabled = true;
   try {
     const response = await fetch('/api/translate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text })
+      body: JSON.stringify({ text: clean })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Translation failed.');
     translationText.textContent = data.translatedText;
-    addCaption(text, data.translatedText);
+    addCaption(clean, data.translatedText);
   } catch (error) {
     translationText.textContent = 'ترجمہ دستیاب نہیں ہے۔';
-    errorText.textContent = error.message;
+    errorText.textContent = error.message || 'Translation service is unavailable.';
+  } finally {
+    translationInFlight = false;
+    translateButton.disabled = false;
   }
 }
 
-function createRecognition() {
+function createRecognition()function createRecognition() {
   if (!SpeechRecognition) return null;
   const instance = new SpeechRecognition();
   instance.lang = 'ps-AF';
@@ -60,7 +73,11 @@ function createRecognition() {
   instance.interimResults = true;
   instance.maxAlternatives = 1;
   instance.onstart = () => setListeningState(true);
-  instance.onend = () => { if (listening) instance.start(); };
+  instance.onend = () => {
+    if (listening) {
+      try { instance.start(); } catch (_) { setListeningState(false); }
+    }
+  };
   instance.onerror = (event) => {
     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
       setListeningState(false);
@@ -90,7 +107,8 @@ function createRecognition() {
 function toggleListening() {
   errorText.textContent = '';
   if (!recognition) {
-    errorText.textContent = 'This browser does not support speech recognition. Use the latest Chrome or Edge.';
+    errorText.textContent = 'Speech recognition is not available here. Use the Pashto text box below instead.';
+    typedPashto.focus();
     return;
   }
   if (listening) {
@@ -98,11 +116,16 @@ function toggleListening() {
     recognition.stop();
   } else {
     lastFinalText = '';
-    recognition.start();
+    lastSubmittedText = '';
+    try {
+      recognition.start();
+    } catch (_) {
+      errorText.textContent = 'The microphone is already starting. Please try again.';
+    }
   }
 }
 
-micButton.addEventListener('click', toggleListening);
+micButton.addEventListener('click', toggleListening);micButton.addEventListener('click', toggleListening);
 clearButton.addEventListener('click', () => {
   interimText.textContent = 'Your Pashto speech will appear here…';
   translationText.textContent = 'آپ کی اردو ترجمانی یہاں ظاہر ہوگی۔';
@@ -110,6 +133,17 @@ clearButton.addEventListener('click', () => {
   translationHistory.innerHTML = '';
   errorText.textContent = '';
   lastFinalText = '';
+  lastSubmittedText = '';
+  typedPashto.value = '';
+});
+
+translateButton.addEventListener('click', () => translate(typedPashto.value));
+typedPashto.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') translate(typedPashto.value);
 });
 
 recognition = createRecognition();
+if (!recognition) {
+  micLabel.textContent = 'Speech unavailable';
+  statusText.textContent = 'Use the Pashto text box below';
+}
