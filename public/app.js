@@ -19,7 +19,7 @@ function setListeningState(value) {
   listening = value;
   micButton.classList.toggle('listening', value);
   micLabel.textContent = value ? 'Stop listening' : 'Start listening';
-  listeningLabel.textContent = value ? '? ON' : '? OFF';
+  listeningLabel.textContent = value ? '● ON' : '● OFF';
   listeningLabel.classList.toggle('on', value);
   statusText.textContent = value ? 'Listening in Pashto' : 'Ready to listen';
   statusDot.classList.toggle('active', value);
@@ -35,15 +35,19 @@ function addCaption(source, target) {
 }
 
 async function translate(text) {
-  translationText.textContent = '????? ?? ??? ??.';
+  translationText.textContent = 'ترجمہ ہو رہا ہے…';
   try {
-    const response = await fetch('/api/translate', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ text }) });
+    const response = await fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Translation failed.');
     translationText.textContent = data.translatedText;
     addCaption(text, data.translatedText);
   } catch (error) {
-    translationText.textContent = '????? ?????? ???? ???';
+    translationText.textContent = 'ترجمہ دستیاب نہیں ہے۔';
     errorText.textContent = error.message;
   }
 }
@@ -62,7 +66,7 @@ function createRecognition() {
       setListeningState(false);
       errorText.textContent = 'Microphone permission was denied. Allow microphone access and try again.';
     } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
-      errorText.textContent = `Speech recognition error: ${event.error}`;
+      errorText.textContent = 'Speech recognition error: ' + event.error;
     }
   };
   instance.onresult = (event) => {
@@ -89,14 +93,19 @@ function toggleListening() {
     errorText.textContent = 'This browser does not support speech recognition. Use the latest Chrome or Edge.';
     return;
   }
-  if (listening) { setListeningState(false); recognition.stop(); }
-  else { lastFinalText = ''; recognition.start(); }
+  if (listening) {
+    setListeningState(false);
+    recognition.stop();
+  } else {
+    lastFinalText = '';
+    recognition.start();
+  }
 }
 
 micButton.addEventListener('click', toggleListening);
 clearButton.addEventListener('click', () => {
-  interimText.textContent = 'Your Pashto speech will appear here.';
-  translationText.textContent = '?? ?? ???? ??????? ???? ???? ?????';
+  interimText.textContent = 'Your Pashto speech will appear here…';
+  translationText.textContent = 'آپ کی اردو ترجمانی یہاں ظاہر ہوگی۔';
   sourceHistory.innerHTML = '';
   translationHistory.innerHTML = '';
   errorText.textContent = '';
@@ -104,4 +113,3 @@ clearButton.addEventListener('click', () => {
 });
 
 recognition = createRecognition();
-
