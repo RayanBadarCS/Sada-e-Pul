@@ -119,3 +119,14 @@ footer b { color: var(--terracotta); font-family: "Noto Naskh Arabic"; font-size
   .location-note { display: none; }
   footer { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
+
+.manual-translation { max-width: 680px; margin: 20px auto 0; padding-top: 17px; border-top: 1px dashed var(--line); }
+.manual-heading { display: flex; justify-content: space-between; color: #81909b; font-size: 11px; }
+.manual-heading span:last-child { color: var(--emerald); font-family: "Noto Naskh Arabic"; font-size: 14px; }
+.manual-row { display: flex; gap: 8px; margin-top: 9px; }
+.manual-row input { flex: 1; min-width: 0; padding: 12px 13px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #fff; font: inherit; outline: none; }
+.manual-row input:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(45,108,98,.1); }
+.translate-button { padding: 0 15px; border: 0; border-radius: 9px; color: white; background: var(--emerald); font-size: 13px; font-weight: 600; }
+.translate-button span { margin-left: 6px; color: #d9b16b; font-size: 17px; }
+.translate-button:disabled { cursor: wait; opacity: .65; }
+@media (max-width: 520px) { .manual-row { flex-direction: column; } .translate-button { min-height: 42px; } }
