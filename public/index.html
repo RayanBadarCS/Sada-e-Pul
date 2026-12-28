@@ -3,55 +3,92 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pashto  Urdu Live Translator</title>
+    <meta name="theme-color" content="#192b4a" />
+    <title>Sada-e-Pul | Pashto to Urdu Live Translator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <div class="mountain-backdrop" aria-hidden="true">
+      <div class="sun"></div>
+      <div class="ridge ridge-back"></div>
+      <div class="ridge ridge-front"></div>
+    </div>
+
     <main class="shell">
       <header class="topbar">
-        <div class="brand"><span class="brand-mark">?</span><span>LinguaLive</span></div>
-        <div class="status"><span id="statusDot" class="status-dot"></span><span id="statusText">Ready to listen</span></div>
+        <a class="brand" href="/" aria-label="Sada-e-Pul home">
+          <span class="brand-mark"><span></span><span></span><span></span></span>
+          <span>
+            <strong>Sada-e-Pul</strong>
+            <small>د ژبې پل · A voice bridge</small>
+          </span>
+        </a>
+        <div class="top-actions">
+          <span class="heritage-chip">پښتو <b>→</b> اردو</span>
+          <div class="status"><span id="statusDot" class="status-dot"></span><span id="statusText">Ready to listen</span></div>
+        </div>
       </header>
 
       <section class="hero">
-        <p class="eyebrow">REAL-TIME CONVERSATION ASSISTANT</p>
-        <h1>Pashto spoken aloud.<br /><span>Urdu understood.</span></h1>
-        <p class="intro">Turn on the microphone and let your conversation appear as clear Urdu captions.</p>
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> BUILT FOR EVERYDAY CONVERSATIONS</p>
+          <h1>Hear Pashto.<br /><em>Understand Urdu.</em></h1>
+          <p class="intro">A calm, respectful voice bridge for conversations across homes, classrooms, markets, and the mountain communities of Khyber Pakhtunkhwa.</p>
+          <div class="hero-notes"><span>● Live captions</span><span>◌ Natural Urdu</span><span>◈ Privacy-minded</span></div>
+        </div>
+        <div class="hero-script" dir="rtl">
+          <span class="script-small">ستاسو خبرې، ستاسو ژبه</span>
+          <strong>خبرې واورئ<br />په اردو یې پوه شئ</strong>
+          <span class="script-line"></span>
+        </div>
       </section>
 
-      <section class="translator-card">
+      <section class="translator-card" aria-label="Live translator">
+        <div class="card-topline">
+          <div class="journey-label"><span class="journey-dot"></span><span>LIVE TRANSLATION JOURNEY</span></div>
+          <span class="location-note">From the valley to every voice</span>
+        </div>
+
         <div class="language-row">
-          <div class="language"><span class="language-code">PS</span><div><small>LISTENING IN</small><strong>Pashto</strong></div></div>
-          <div class="swap"></div>
-          <div class="language"><span class="language-code urdu">??</span><div><small>CAPTIONS IN</small><strong>Urdu</strong></div></div>
+          <div class="language">
+            <span class="language-code pashto-code">PS</span>
+            <div><small>LISTENING IN</small><strong>Pashto <span dir="rtl">پښتو</span></strong></div>
+          </div>
+          <div class="route-line"><span></span><b>→</b><span></span></div>
+          <div class="language">
+            <span class="language-code urdu-code">اُ</span>
+            <div><small>CAPTIONS IN</small><strong>Urdu <span dir="rtl">اردو</span></strong></div>
+          </div>
         </div>
 
         <div class="caption-grid">
           <article class="panel source-panel">
-            <div class="panel-heading"><span>Live speech</span><span id="listeningLabel" class="live-label">? OFF</span></div>
-            <p id="interimText" class="interim">Your Pashto speech will appear here.</p>
+            <div class="panel-heading"><span><i class="panel-dot"></i> Live speech</span><span id="listeningLabel" class="live-label">● OFF</span></div>
+            <p id="interimText" class="interim">Your Pashto speech will appear here…</p>
             <div id="sourceHistory" class="history"></div>
           </article>
           <article class="panel target-panel" dir="rtl">
-            <div class="panel-heading" dir="ltr"><span>Urdu translation</span><span class="urdu-badge">????</span></div>
-            <p id="translationText" class="translation">?? ?? ???? ??????? ???? ???? ?????</p>
+            <div class="panel-heading" dir="ltr"><span><i class="panel-dot target-dot"></i> Urdu translation</span><span class="urdu-badge">اردو</span></div>
+            <p id="translationText" class="translation">آپ کی اردو ترجمانی یہاں ظاہر ہوگی۔</p>
             <div id="translationHistory" class="history"></div>
           </article>
         </div>
 
         <div class="controls">
-          <button id="micButton" class="mic-button" type="button"><span class="mic-icon">?</span><span id="micLabel">Start listening</span></button>
+          <button id="micButton" class="mic-button" type="button"><span class="mic-symbol">●</span><span id="micLabel">Start listening</span><span class="button-arrow">→</span></button>
           <button id="clearButton" class="clear-button" type="button">Clear captions</button>
         </div>
         <p id="errorText" class="error" role="alert"></p>
       </section>
 
-      <footer><span>Tip: use Chrome or Edge and allow microphone access.</span><span>Speech recognition: Pashto � Translation: Urdu</span></footer>
+      <footer>
+        <span><b>د ژبې پل</b> · A respectful bridge between Pashto and Urdu speakers</span>
+        <span>Use Chrome or Edge · Allow microphone access</span>
+      </footer>
     </main>
     <script src="/app.js"></script>
   </body>
 </html>
-
