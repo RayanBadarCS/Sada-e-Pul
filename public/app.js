@@ -10,6 +10,7 @@ const statusText = document.querySelector('#statusText');
 const statusDot = document.querySelector('#statusDot');
 const listeningLabel = document.querySelector('#listeningLabel');
 const clearButton = document.querySelector('#clearButton');
+const copyButton = document.querySelector('#copyButton');
 const typedPashto = document.querySelector('#typedPashto');
 const translateButton = document.querySelector('#translateButton');
 
@@ -39,13 +40,15 @@ function addCaption(source, target) {
 }
 
 async function translate(text) {
-  const clean = text.trim().replace(/\\s+/g, ' ');
+  const clean = text.trim().replace(/\s+/g, ' ');
   if (!clean || translationInFlight || clean === lastSubmittedText) return;
+
   translationInFlight = true;
   lastSubmittedText = clean;
   translationText.textContent = 'ترجمہ ہو رہا ہے…';
   errorText.textContent = '';
   translateButton.disabled = true;
+
   try {
     const response = await fetch('/api/translate', {
       method: 'POST',
@@ -65,23 +68,33 @@ async function translate(text) {
   }
 }
 
-function createRecognition()function createRecognition() {
+function createRecognition() {
   if (!SpeechRecognition) return null;
+
   const instance = new SpeechRecognition();
   instance.lang = 'ps-AF';
   instance.continuous = true;
   instance.interimResults = true;
   instance.maxAlternatives = 1;
+
   instance.onstart = () => setListeningState(true);
   instance.onend = () => {
     if (listening) {
-      try { instance.start(); } catch (_) { setListeningState(false); }
+      try {
+        instance.start();
+      } catch (_) {
+        setListeningState(false);
+        errorText.textContent = 'Listening stopped. Press Start listening to try again.';
+      }
     }
   };
   instance.onerror = (event) => {
     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
       setListeningState(false);
-      errorText.textContent = 'Microphone permission was denied. Allow microphone access and try again.';
+      errorText.textContent = 'Microphone permission was denied. Allow access and try again.';
+    } else if (event.error === 'audio-capture') {
+      setListeningState(false);
+      errorText.textContent = 'No microphone was detected. You can type Pashto below instead.';
     } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
       errorText.textContent = 'Speech recognition error: ' + event.error;
     }
@@ -89,11 +102,13 @@ function createRecognition()function createRecognition() {
   instance.onresult = (event) => {
     let interim = '';
     let finalText = '';
+
     for (let index = event.resultIndex; index < event.results.length; index += 1) {
       const result = event.results[index];
       if (result.isFinal) finalText += result[0].transcript;
       else interim += result[0].transcript;
     }
+
     if (interim) interimText.textContent = interim;
     if (finalText.trim() && finalText.trim() !== lastFinalText) {
       lastFinalText = finalText.trim();
@@ -101,6 +116,7 @@ function createRecognition()function createRecognition() {
       translate(lastFinalText);
     }
   };
+
   return instance;
 }
 
@@ -111,21 +127,45 @@ function toggleListening() {
     typedPashto.focus();
     return;
   }
+
   if (listening) {
     setListeningState(false);
     recognition.stop();
-  } else {
-    lastFinalText = '';
-    lastSubmittedText = '';
-    try {
-      recognition.start();
-    } catch (_) {
-      errorText.textContent = 'The microphone is already starting. Please try again.';
-    }
+    return;
+  }
+
+  lastFinalText = '';
+  lastSubmittedText = '';
+  try {
+    recognition.start();
+  } catch (_) {
+    errorText.textContent = 'The microphone is already starting. Please try again.';
   }
 }
 
-micButton.addEventListener('click', toggleListening);micButton.addEventListener('click', toggleListening);
+async function copyUrdu() {
+  const text = translationText.textContent.trim();
+  if (!text || text.includes('یہاں ظاہر') || text.includes('دستیاب')) {
+    errorText.textContent = 'Translate a sentence first, then copy the Urdu result.';
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    copyButton.textContent = 'Copied ✓';
+    copyButton.classList.add('copied');
+    setTimeout(() => {
+      copyButton.textContent = 'Copy Urdu';
+      copyButton.classList.remove('copied');
+    }, 1600);
+  } catch (_) {
+    errorText.textContent = 'Copy is unavailable in this browser. Select the Urdu text manually.';
+  }
+}
+
+micButton.addEventListener('click', toggleListening);
+copyButton.addEventListener('click', copyUrdu);
+
 clearButton.addEventListener('click', () => {
   interimText.textContent = 'Your Pashto speech will appear here…';
   translationText.textContent = 'آپ کی اردو ترجمانی یہاں ظاہر ہوگی۔';
