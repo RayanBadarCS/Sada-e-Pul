@@ -2,24 +2,34 @@
 
 ## Architecture
 
-Sada-e-Pul is deployed as one public Node.js web service. The same service serves the browser frontend and the `/api/translate` backend endpoint, so the browser does not need a separate CORS configuration.
+Sada-e-Pul is deployed as one public Vercel project. The browser frontend is served from the `public/` directory and the `/api/translate` endpoint runs as a Vercel serverless function. This keeps the frontend and backend on the same HTTPS origin.
 
-## Render deployment
+## Vercel deployment
 
-The repository contains `render.yaml`. In Render, choose **New → Blueprint**, connect this repository, and select the `render.yaml` file. Render will create the service with:
+The project is connected to the `RayanBadarCS/Sada-e-Pul` GitHub repository. Every push to `main` creates a new Vercel deployment automatically.
 
-- Node.js runtime
-- `npm start` as the start command
-- Public HTTPS access
-- Automatic deploys when the connected `main` branch changes
-- OpenAI and LibreTranslate environment variables kept outside Git
+The Vercel configuration is stored in `vercel.json`:
 
-Set `OPENAI_API_KEY` in the service environment for the best translation quality. Do not commit the key.
+- `public/index.html`, `public/styles.css`, and `public/app.js` provide the frontend.
+- `api/translate.js` provides the serverless translation endpoint.
+- Node.js 22 is pinned in `package.json`.
+- The public production URL is available from the Vercel project dashboard.
+
+## Environment variables
+
+For the best translation quality, add `OPENAI_API_KEY` in Vercel Project Settings → Environment Variables. Never commit that key to GitHub.
+
+The fallback settings are:
+
+- `OPENAI_MODEL`
+- `LIBRETRANSLATE_URL`
+- `LIBRETRANSLATE_API_KEY`
 
 ## GitHub Actions
 
-- `.github/workflows/ci.yml` runs JavaScript validation on pushes and pull requests.
-- `.github/workflows/render-deploy.yml` can trigger an explicit Render deploy hook.
-- To use the deploy-hook workflow, add a repository secret named `RENDER_DEPLOY_HOOK_URL` from the Render service's Deploy Hook settings.
+`.github/workflows/ci.yml` runs on pushes and pull requests to `main`. It installs the project and runs:
 
-The Render Blueprint's built-in GitHub integration is the preferred automatic deployment path; the deploy-hook workflow is available when you want GitHub Actions to control the deploy trigger.
+- JavaScript syntax validation for `server.js` and `public/app.js`
+- The repository's automated checks before deployment
+
+A successful GitHub Actions run is the gate for the Vercel-connected `main` branch.
